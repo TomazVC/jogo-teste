@@ -1,6 +1,6 @@
 // IA do modo treino. Lê o estado da simulação e produz um input como um jogador faria.
-import { NATIONS } from './nations.js';
-import { ARENA_R, PILLARS, PLAYER_R, BTN, emptyInput } from './sim.js';
+import { NATIONS,ability } from './nations.js';
+import { PILLARS, PLAYER_R, BTN, emptyInput } from './sim.js';
 
 export const BOT_LEVELS = {
   facil: { label: 'Fácil', think: 0.38, aimErr: 0.3, lead: 0.2, dodge: 0.2, aggression: 0.45, special: 0.35 },
@@ -84,7 +84,7 @@ export function botInput(bot, s, idx, dt) {
     mz += nx * bot.strafe * 0.8;
     // Fugir das bordas e dos pilares.
     const r = Math.hypot(me.x, me.z);
-    if (r > ARENA_R - 3) { mx -= (me.x / r) * 1.5; mz -= (me.z / r) * 1.5; }
+    if (r > s.radius - 3) { mx -= (me.x / r) * 1.5; mz -= (me.z / r) * 1.5; }
     for (const p of PILLARS) {
       const dx = me.x - p.x;
       const dz = me.z - p.z;
@@ -109,7 +109,7 @@ export function botInput(bot, s, idx, dt) {
     const aggressive = rng() < cfg.aggression;
 
     // Escolha de golpes.
-    const sp = nat.abilities.special;
+    const sp = ability(me,'special');
     const hv = nat.abilities.heavy;
     if (me.cd.special <= 0 && rng() < cfg.special && wantsAbility(sp, dist)) {
       inp.b |= BTN.special;
@@ -137,6 +137,17 @@ export function botInput(bot, s, idx, dt) {
   }
   // Os botões de golpe valem só no passo em que foram decididos.
   inp.b = 0;
+  const danger=s.zones.find(z=>z.o!==idx && z.left<.34 && Math.hypot(z.x-me.x,z.z-me.z)<z.r+.6);
+  if(danger && cfg.aggression>.5){
+    const a=Math.atan2(me.x-danger.x,me.z-danger.z);
+    out.mx=Math.sin(a);out.mz=Math.cos(a);
+    if(me.cd.dash<=0 && danger.left<.18)out.b=BTN.dash;
+  }else if(s.rune && Math.hypot(me.x,me.z)<6){
+    const r=Math.hypot(me.x,me.z)||1;
+    out.mx=-me.x/r;out.mz=-me.z/r;
+  }
+  if(me.power>=100 && !me.cast)out.b=BTN.ult;
+  else if(me.cd.dash>0 && threat?.t<.16 && cfg.dodge>=.5)out.b=BTN.guard;
   return out;
 }
 

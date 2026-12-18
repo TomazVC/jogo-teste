@@ -20,8 +20,12 @@
     </div>
     <nav class="menu-buttons">
       <button class="btn primary" data-action="training">Treinar contra Bot</button>
+      <button class="btn" data-action="survival">Sobrevivência</button>
       <button class="btn" data-action="online">Jogar Online</button>
       <button class="btn" data-action="ranking">Ranking e partidas</button>
+      <button class="btn" data-action="profile">Perfil e amigos</button>
+      <button class="btn" data-action="settings">Opções</button>
+      <button id="invite" class="btn primary" hidden></button>
       <button class="btn ghost" data-action="howto">Como jogar</button>
     </nav>
   </section>
@@ -48,6 +52,7 @@
         <input id="player-name" maxlength="16" placeholder="Jogador" />
       </label>
       <button class="btn primary wide" data-action="quick">Partida rápida</button>
+      <button class="btn wide" data-action="rooms">Salas e espectadores</button>
       <button class="btn wide" data-action="create">Criar sala privada</button>
       <div class="join-row">
         <input id="room-code" maxlength="12" placeholder="Código (ex.: K7MPQ)" autocapitalize="characters" spellcheck="false" />
@@ -79,7 +84,7 @@
       <div class="fighter left" id="f0">
         <div class="f-name"><span class="f-nation"></span><strong></strong></div>
         <div class="hp"><div class="hp-ghost"></div><div class="hp-fill"></div></div>
-        <div class="pips"><i></i><i></i></div>
+        <div class="power"></div><div class="pips"><i></i><i></i></div>
       </div>
       <div class="timer-block">
         <div class="round-label" id="round-label">Round 1</div>
@@ -88,13 +93,22 @@
       <div class="fighter right" id="f1">
         <div class="f-name"><strong></strong><span class="f-nation"></span></div>
         <div class="hp"><div class="hp-ghost"></div><div class="hp-fill"></div></div>
-        <div class="pips"><i></i><i></i></div>
+        <div class="power"></div><div class="pips"><i></i><i></i></div>
       </div>
     </div>
     <div class="banner" id="banner"></div>
     <div class="abilities" id="abilities"></div>
     <div class="net-badge" id="net-badge" hidden></div>
     <div id="floaters"></div>
+    <div id="replay" hidden>▶ REPLAY · 0,5×</div>
+    <div id="tools"><button data-action="pause">☰</button><button data-emote="0">GG</button><button data-emote="1">Boa!</button><button data-emote="2">😅</button><button id="queue" hidden>Entrar na fila</button></div>
+    <div id="touch">
+      <div id="stick"><i></i></div>
+      <div id="pad">
+        <button data-btn="guard">Defesa</button><button data-btn="special">Especial</button><button data-btn="ult">Domínio</button>
+        <button data-btn="dash">Esquiva</button><button data-btn="heavy">Forte</button><button data-btn="basic">Atacar</button>
+      </div>
+    </div>
   </section>
 
   <!-- Pausa -->
@@ -113,6 +127,7 @@
       <h2 id="result-title">Vitória!</h2>
       <p id="result-sub"></p>
       <div id="result-rating" class="rating-chip" hidden></div>
+      <button class="btn wide" id="friend-btn" hidden>Salvar adversário</button>
       <button class="btn primary wide" data-action="again" id="again-btn">Jogar de novo</button>
       <button class="btn ghost wide" data-action="quit">Menu principal</button>
     </div>
@@ -124,6 +139,7 @@
       <header class="rank-top">
         <h2>Ranking</h2>
         <div class="tabs">
+          <button class="tab" data-action="balance">Nações</button>
           <button class="tab on" data-rtab="top">Melhores jogadores</button>
           <button class="tab" data-rtab="hist">Minhas partidas</button>
         </div>
@@ -144,13 +160,29 @@
         <div><kbd>Botão dir.</kbd><span>Golpe pesado</span></div>
         <div><kbd>Q</kbd><span>Especial</span></div>
         <div><kbd>Espaço</kbd><span>Esquiva: invencível por um instante</span></div>
+        <div><kbd>F</kbd><span>Defesa · apare nos primeiros 160 ms</span></div>
+        <div><kbd>R</kbd><span>Domínio · carregue causando e recebendo dano</span></div>
+        <div><kbd>1–3</kbd><span>Emotes · GG, Boa!, 😅</span></div>
         <div><kbd>Esc</kbd><span>Pausa / menu</span></div>
       </div>
-      <p class="hint">Vence quem ganhar 2 rounds. Projéteis se anulam ao colidir, e os pilares bloqueiam tiros. Esquive no momento certo!</p>
+      <p class="hint">Vença dois rounds. No modo Sobrevivência, vença um round por onda. A arena começa a fechar após 24 segundos. Dispute as runas centrais para recuperar vida (verde), correr mais rápido (dourado) ou reduzir dano (roxo).</p>
+      <p class="hint">No celular, mova pelo joystick e ataque pelos botões à direita. No controle, use os analógicos para andar e mirar, X/Y/B para ataques, A para esquiva, LB para defesa e RB para Domínio.</p>
       <button class="btn primary wide" data-action="close-howto">Entendi</button>
     </div>
   </section>
 
+  <dialog id="sheet"><button class="icon-btn" id="close-sheet" aria-label="Fechar">×</button><div id="contents"></div></dialog>
+  <dialog id="settings">
+    <form method="dialog">
+      <h2>Opções</h2>
+      <label class="field">Qualidade gráfica<select id="quality"><option>Baixa</option><option>Média</option><option>Alta</option></select></label>
+      <label><input type="checkbox" id="soundtrack" checked> Música na arena</label>
+      <label><input type="checkbox" id="assist" checked> Mira assistida no toque e controle</label>
+      <label><input type="checkbox" id="virtual"> Sempre mostrar joystick</label>
+      <button class="btn" type="button" id="full">Tela cheia</button>
+      <button class="btn primary">Concluir</button>
+    </form>
+  </dialog>
   <div id="toast" class="toast"></div>
   <div id="flash" class="flash"></div>
   <script type="module" src="./src/main.js"></script>

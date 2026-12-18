@@ -4,7 +4,8 @@ import { NATIONS } from '../../shared/nations.js';
 const TRAIN_KEY = 'arena.trainHistory';
 const MAX_TRAIN = 20;
 
-const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+import {league,level} from '../../shared/progress.js';
+export const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Id anônimo e permanente deste navegador (é ele que liga você às suas partidas no ranking). */
 export function playerId() {
@@ -58,7 +59,7 @@ function rankRow(p) {
   const medal = p.pos <= 3 ? ` medal m${p.pos}` : '';
   return `<li class="rank-row${p.me ? ' me' : ''}">
     <span class="pos${medal}">${p.pos}</span>
-    <span class="who">${esc(p.name)}${p.me ? ' <em>(você)</em>' : ''}</span>
+    <span class="who"><a href="?perfil=${p.key}">${esc(p.name)}</a> <small>${league(p.rating)} · Nv. ${level(p)}</small>${p.me ? ' <em>(você)</em>' : ''}</span>
     <span class="pts">${p.rating}</span>
     <span class="wl"><b class="w">${p.wins}V</b> <b class="l">${p.losses}D</b></span>
     <span class="pct">${winRate(p)}%</span>
@@ -113,7 +114,7 @@ export class RankingScreen {
           <div class="rank-head"><span>#</span><span>Jogador</span><span>Pontos</span><span>V / D</span><span>%</span></div>
           <ol class="rank-list">${d.top.map(rankRow).join('')}</ol>
           ${meOutside ? `<ol class="rank-list mine">${rankRow(d.me)}</ol>` : ''}
-          <p class="hint">Só partidas online contam. Todos começam com 1000 pontos; vencer alguém mais forte vale mais.</p>`;
+          <p class="hint">Bronze até 999 · Prata 1.000 · Ouro 1.200 · Diamante 1.400 · Mestre 1.600 · Lenda 1.800. Cada 5 XP vale um nível. Vitória dá 3 XP e derrota dá 1 XP.</p>`;
       } else {
         const online = pid ? await fetch(`/api/history?pid=${encodeURIComponent(pid)}`).then((r) => (r.ok ? r.json() : { matches: [] })) : { matches: [] };
         if (this.tab !== 'hist') return;

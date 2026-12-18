@@ -29,7 +29,8 @@ export function createStage(parent) {
   camera.position.set(0, 18, 17);
   camera.lookAt(0, 0, 0);
 
-  scene.add(makeSky());
+  const sky=makeSky();
+  scene.add(sky);
 
   const hemi = new THREE.HemisphereLight('#a9c2d4', '#3b3242', 1.0);
   scene.add(hemi);
@@ -55,6 +56,7 @@ export function createStage(parent) {
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
+  let quality=2;
   function resize() {
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -70,7 +72,22 @@ export function createStage(parent) {
   return {
     renderer, scene, camera, composer, bloom,
     baseFov: 42,
-    render() { composer.render(); },
+    theme(id){
+      if(this.current===id)return;
+      this.current=id;
+      sky.material.uniforms.top.value.set(['#16243a','#3c192d','#205490','#3772b4'][id]);
+      sky.material.uniforms.horizon.value.set(['#3f5d6e','#ff884e','#c0eafa','#ffdfb0'][id]);
+      key.color.set(['#ffe1c0','#ffbca0','#d4f4ff','#fff1d1'][id]);
+      hemi.color.set(['#a9c2d4','#fab0a2','#a6d8fe','#dae4ff'][id]);
+    },
+    quality(n){
+      quality=n;
+      renderer.setPixelRatio(Math.min(devicePixelRatio,[.75,1,2][n]));
+      renderer.shadowMap.enabled=n>0;
+      bloom.enabled=n===2;
+      resize();
+    },
+    render() { if(quality===2)composer.render();else renderer.render(scene,camera); },
   };
 }
 

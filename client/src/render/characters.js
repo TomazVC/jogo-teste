@@ -23,14 +23,15 @@ const LOOKS = {
   },
 };
 
-function limb(rTop, rBot, len, seg = 5) {
+function limb(rTop, rBot, len, seg = 10) {
   const g = new THREE.CylinderGeometry(rTop, rBot, len, seg);
   g.translate(0, -len / 2, 0);
   return g;
 }
 
-export function buildCharacter(nationId) {
-  const L = LOOKS[nationId];
+export function buildCharacter(nationId,style=0) {
+  const L = {...LOOKS[nationId]};
+  if(style===1)Object.assign(L,{top:'#674698',topDark:'#372659',accent:'#ffd58d'});
   const mats = [];
   const M = (color, opts = {}) => {
     const m = flat(color, { ...opts, unique: true });
@@ -86,7 +87,7 @@ export function buildCharacter(nationId) {
   const torso = new THREE.Group();
   torso.position.y = 0.02;
   hips.add(torso);
-  const chest = add(torso, new THREE.CylinderGeometry(0.25 * wide, 0.19 * wide, 0.6, 6), top, 0, 0.3, 0);
+  const chest = add(torso, new THREE.CylinderGeometry(0.25 * wide, 0.19 * wide, 0.6, 12), top, 0, 0.3, 0);
   chest.scale.z = 0.78;
   add(torso, new THREE.CylinderGeometry(0.2 * wide, 0.2 * wide, 0.08, 6), accent, 0, 0.04, 0).scale.z = 0.8;
 
@@ -110,6 +111,16 @@ export function buildCharacter(nationId) {
     headGeo.computeVertexNormals();
   }
   add(head, headGeo, skin);
+  for(const side of [-1,1]){
+    add(head,new THREE.SphereGeometry(.029,8,6),skin,side*.104,-.015,0).scale.y=1.38;
+    add(head,new THREE.BoxGeometry(.054,.009,.013),hair,.05*side,.054,.104).rotation.z=side*.21;
+    add(head,new THREE.SphereGeometry(.008,6,5),M('#fff7de'),.048*side,.023,.115);
+    add(head,new THREE.ConeGeometry(.036,.13,7),hair,side*.097,.06,.063).rotation.z=Math.PI+side*.24;
+  }
+  add(head,new THREE.BoxGeometry(.05,.008,.01),M('#8f5147'),0,-.078,.102);
+  add(torso,new THREE.CylinderGeometry(.225,.255,.085,12),accent,0,.558,0).scale.z=.8;
+  add(torso,new THREE.OctahedronGeometry(.052),M(L.glow),0,.505,.197);
+  head.scale.setScalar(1.12);
   for (const side of [-1, 1]) add(head, new THREE.BoxGeometry(0.035, 0.05, 0.02), eye, side * 0.048, 0.015, 0.104);
   add(head, new THREE.BoxGeometry(0.03, 0.05, 0.04), skin, 0, -0.03, 0.11);
 
@@ -128,6 +139,10 @@ export function buildCharacter(nationId) {
     hand.position.y = -0.34;
     elbow.add(hand);
     add(hand, new THREE.BoxGeometry(0.08, 0.1, 0.07), skin);
+    add(shoulder,new THREE.SphereGeometry(.091,10,7),topDark,0,-.016,0);
+    add(elbow,limb(.068,.058,.14,10),topDark,0,-.155,0);
+    add(elbow,limb(.061,.061,.033),accent,0,-.269,0);
+    add(hand,new THREE.SphereGeometry(.028,7,5),skin,-side*.036,.013,.025);
     arms.push({ shoulder, elbow, hand, side });
   }
 
@@ -144,6 +159,12 @@ export function buildCharacter(nationId) {
   const cloth = [];
   const costume = { hips, torso, head, neck, arms, legs, add, M, cloth, L, wide, accent, hair, top, topDark };
   COSTUMES[nationId](costume);
+  if(style===2){
+    for(const item of cloth)if(item.kind==='hat')item.obj.visible=false;
+    add(head,new THREE.CylinderGeometry(.33,.34,.035,20),accent,0,.19,0);
+    add(head,new THREE.ConeGeometry(.34,.29,20),M('#263953'),0,.345,0);
+    add(head,new THREE.OctahedronGeometry(.05),accent,0,.5,0);
+  }
 
   // Sombra de contato
   const blob = new THREE.Mesh(
@@ -212,9 +233,10 @@ const COSTUMES = {
     add(head, new THREE.BoxGeometry(0.225, 0.07, 0.225), c.hair, 0, 0.12, 0);
     // Chapéu cônico de aba larga
     const hat = new THREE.Group();
-    hat.position.y = 0.16;
+    hat.position.y = 0.21;
+    hat.rotation.x = -0.15;
     head.add(hat);
-    const cone = new THREE.ConeGeometry(0.62, 0.24, 8);
+    const cone = new THREE.ConeGeometry(0.5, 0.24, 16);
     jitter(cone, 0.015, 5);
     add(hat, cone, M(L.accent), 0, 0.06, 0);
     add(hat, new THREE.CylinderGeometry(0.15, 0.16, 0.05, 8), M('#6b4f33'), 0, 0.02, 0);
@@ -383,9 +405,13 @@ export class CharacterRig {
       P.lShZ = -0.3; P.rShZ = 0.3;
     }
     // Vitória
+    if(a.guard){P.lSh=P.rSh=-.95;P.lEl=P.rEl=-1.55;P.torsoX=.18;P.glowR=P.glowL=.7}
     if (a.victory) {
       const b = Math.sin(t * 5);
       P.rSh = -2.8; P.rEl = -0.2; P.rShZ = 0.3 + b * 0.1; P.lSh = 0.2; P.lShZ = -0.25; P.hipsY += Math.abs(b) * 0.05; P.glowR = 0.8;
+      if(this.nationId==='mare'){P.rSh=-1.4+b*.45;P.lSh=-1.4-b*.45;P.lShZ=-1;P.rShZ=1;P.glowL=1}
+      if(this.nationId==='rocha'){P.lSh=P.rSh=-.85;P.lEl=P.rEl=-1.9;P.hipsY-=.1;P.lKnee=P.rKnee=.5}
+      if(this.nationId==='vento'){P.lSh=P.rSh=0;P.lShZ=-1.55;P.rShZ=1.55;P.hipsY+=.24+.1*b;P.lLeg=-.9;P.lKnee=1.6}
     }
 
     // Aplica com suavização

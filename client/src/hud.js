@@ -1,6 +1,6 @@
 // HUD em DOM: vida, rounds, tempo, recarga das habilidades, faixas e números de dano.
 import * as THREE from 'three';
-import { NATIONS } from '../../shared/nations.js';
+import { NATIONS,ability } from '../../shared/nations.js';
 
 const ICONS = {
   basic: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="6" fill="currentColor"/><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/></svg>',
@@ -16,7 +16,7 @@ export class Hud {
     this.f = [0, 1].map((i) => {
       const el = document.getElementById(`f${i}`);
       return {
-        el,
+        el, gauge:el.querySelector(".power"),
         name: el.querySelector('.f-name strong'),
         nation: el.querySelector('.f-nation'),
         fill: el.querySelector('.hp-fill'),
@@ -55,7 +55,7 @@ export class Hud {
       const d = document.createElement('div');
       d.className = 'ab-slot';
       d.style.setProperty('--c', mine.color);
-      d.title = k === 'dash' ? 'Esquiva' : mine.abilities[k].name;
+      d.title = k === 'dash' ? 'Esquiva' : ability(players[localSlot],k).name;
       d.innerHTML = `<div class="ab-icon">${ICONS[k]}</div><span class="ab-key">${KEYS[k]}</span><div class="ab-cd"></div><span class="ab-num"></span>`;
       this.abil.appendChild(d);
       this.slots[k] = { el: d, cd: d.querySelector('.ab-cd'), num: d.querySelector('.ab-num'), ready: true };
@@ -67,6 +67,9 @@ export class Hud {
   update(s, dt) {
     s.players.forEach((p, i) => {
       const f = this.f[i];
+      f.gauge.style.setProperty('--power',p.power+'%');
+      f.gauge.textContent=(p.power>=100?'R · DOMÍNIO PRONTO':'Domínio '+Math.floor(p.power)+'%')+(p.shield?' · Escudo':p.haste?' · Pressa':p.guard?' · Guarda':'');
+      f.gauge.classList.toggle('charged',p.power>=100);
       const v = Math.max(0, p.hp / p.maxHp);
       f.fill.style.transform = `scaleX(${v})`;
       if (v < f.lastHp) f.holdT = 0.45;
@@ -88,7 +91,7 @@ export class Hud {
       const nat = NATIONS[me.nation];
       for (const k in this.slots) {
         const sl = this.slots[k];
-        const total = k === 'dash' ? nat.dashCd : nat.abilities[k].cd;
+        const total = k === 'dash' ? nat.dashCd : ability(me,k).cd;
         const left = me.cd[k];
         const p = Math.max(0, Math.min(1, left / total));
         sl.cd.style.setProperty('--p', `${p * 100}%`);
@@ -104,7 +107,8 @@ export class Hud {
 
   showBanner(text, sub = '', color = '#eef2f4', dur = 1100) {
     const b = this.banner;
-    b.innerHTML = `${text}${sub ? `<small>${sub}</small>` : ''}`;
+    b.textContent=text;
+    if(sub)b.appendChild(document.createElement('small')).textContent=sub;
     b.style.color = color;
     b.getAnimations().forEach((a) => a.cancel());
     b.animate([

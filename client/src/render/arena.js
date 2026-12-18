@@ -34,7 +34,7 @@ export function buildArena(scene) {
   const top = new THREE.CylinderGeometry(ARENA_R + 0.4, ARENA_R + 0.1, 0.9, 48, 1);
   top.translate(0, -0.45, 0);
   jitter(top, 0.18, 3, { keepTop: 0 });
-  mesh(top, flat(C.floor), root, 0, 0, 0, { cast: false, receive: true });
+  const floor=mesh(top, flat(C.floor), root, 0, 0, 0, { cast: false, receive: true });
 
   // Anéis e ladrilhos (pouco acima do piso, sem z-fighting)
   const inlayMat = flat(C.inlay);
@@ -238,6 +238,19 @@ export function buildArena(scene) {
   });
 
   // Materiais próprios por pilar, para poder deixá-los translúcidos quando escondem um lutador.
+  const themes=[null,new THREE.Group(),new THREE.Group(),new THREE.Group()];
+  for(const group of themes.slice(1)){root.add(group);group.visible=false}
+  for(let j=0;j<16;j++){
+    const a=j*Math.PI/8,x=Math.cos(a),z=Math.sin(a),h=4+3*Math.sin(j*7);
+    mesh(new THREE.CylinderGeometry(1,5,h+5,8),flat('#452932'),themes[1],x*21,(h-5)/2,z*21);
+    mesh(new THREE.CylinderGeometry(.99,1.3,.55,8),glow('#ff5926',2),themes[1],x*21,h,z*21);
+    mesh(new THREE.OctahedronGeometry(1.4),flat('#a7efff'),themes[2],x*16,0,z*16).scale.y=h*.7;
+    if(j%2===0){
+      mesh(new THREE.CylinderGeometry(.54,.67,6,12),flat('#ede1cc'),themes[3],x*17,2,z*17);
+      mesh(new THREE.ConeGeometry(2,1.5,4),flat('#367487'),themes[3],x*17,5.75,z*17);
+      mesh(new THREE.BoxGeometry(2.8,.2,2.8),glow('#ffc672',1.2),themes[3],x*17,5,z*17);
+    }
+  }
   const pillarFade = pillarGroups.map((g) => {
     const mats = [];
     g.traverse((o) => {
@@ -251,6 +264,16 @@ export function buildArena(scene) {
   });
 
   return {
+    theme(id){
+      if(this.current===id)return;
+      this.current=id;
+      mm.color.set(['#ffe7b0','#ff6326','#bfeaff','#fff5d6'][id]).multiplyScalar(2);
+      inlayMat.color.set([C.inlay,'#bf583b','#cdfaff','#be8b36'][id]);
+      floor.material.color.set([C.floor,'#633c42','#88c4df','#bba98b'][id]);
+      tileMat.color.set([C.floorDark,'#ff733b','#d0fcff','#e0c275'][id]);
+      themes.forEach((g,i)=>{if(g)g.visible=i===id});
+      scene.fog.color.set(['#33495a','#943b2a','#a0c6df','#edccab'][id]);
+    },
     root,
     update(t) { for (const f of animated) f(t); },
     /** Deixa o pilar i com opacidade alpha (1 = sólido). */

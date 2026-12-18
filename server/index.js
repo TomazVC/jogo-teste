@@ -6,10 +6,10 @@ import express from 'express';
 import { Server } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { FightRoom } from './FightRoom.js';
-import { createStore, PID_RE } from './store.js';
+import { createStore, PID_RE, publicId } from './store.js';
 
-const argPort = process.argv.find((a) => a.startsWith("--port="));
-const PORT = Number(argPort?.split("=")[1]) || Number(process.env.PORT) || 2567;
+const argPort = process.argv.find((a) => a.startsWith('--port='));
+const PORT = Number(argPort?.split('=')[1]) || Number(process.env.PORT) || 2567;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.resolve(__dirname, '../dist');
 
@@ -31,6 +31,48 @@ const server = new Server({
     // Em produção (npm run jogar) o próprio servidor entrega o jogo.
     app.use(express.static(dist));
     app.get('/health', (_req, res) => res.json({ ok: true }));
+
+    app.get('/api/profile/:key', async (req, res) => {
+      const p = await store?.profile(req.params.key);
+      res.status(p ? 200 : 404).json(p || {});
+    });
+    app.get('/api/balance', async (req, res) => res.json((await store?.balance()) || {}));
+    app.get('/api/invites', (req, res) => {
+      const pid = pidOf(req);
+      const invite =
+        pid &&
+        [...FightRoom.live.values()].find(
+          (r) => r.mode === 'private' && !r.sim && r.slots.some((p) => p?.invite === publicId(pid)),
+        );
+      res.json(invite ? { code: invite.roomId, name: invite.slots.find(Boolean).name } : null);
+    });
+    app.get('/api/rooms', async (req, res) => {
+      const pid = pidOf(req);
+      const rating = async (id) => (id && store ? store.rating(id) : 1000);
+      const mine = await rating(pid);
+      const rooms = await Promise.all(
+        [...FightRoom.live.values()]
+          .filter((r) => r.mode === 'quick' && r.slots.some(Boolean))
+          .map(async (r) => {
+            const host = r.slots.find(Boolean);
+            const elo = (host.elo ??= await rating(host.pid));
+            const gap = Math.abs(mine - elo);
+            const age = Date.now() - r.created;
+            return {
+              id: r.roomId,
+              names: r.slots.filter(Boolean).map((s) => s.name),
+              arena: r.arena,
+              watchers: r.watchers.size,
+              queue: r.queue.length,
+              elo,
+              gap,
+              created: r.created,
+              eligible: !r.sim && (!pid || host.pid !== pid) && (gap <= 100 + age / 100 || age > 45000),
+            };
+          }),
+      );
+      res.json(rooms.sort((a, b) => a.gap - b.gap || a.created - b.created));
+    });
 
     // Ranking (top 50) + a posição de quem pediu, se mandar o próprio id.
     app.get('/api/ranking', async (req, res) => {

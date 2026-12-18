@@ -229,3 +229,75 @@ kbd { font: inherit; font-size: 12px; font-weight: 700; padding: 4px 8px; backgr
   .hist-row { grid-template-columns: 26px minmax(0, 1fr) 48px 44px; }
   .hist-row .when { display: none; }
 }
+
+a {color:var(--accent)}
+#menu.active {gap:20px;overflow-y:auto;pointer-events:auto;justify-content:safe center;padding-block:22px;background:linear-gradient(90deg,#091626b8,transparent 68%)}
+.menu-buttons {gap:7px}
+#select.active {overflow-y:auto;pointer-events:auto}
+#mode-online {gap:7px;padding:14px}
+.panel.center,.overlay>.panel,.waiting-panel {max-height:94dvh;overflow-y:auto}
+dialog {width:min(520px,94vw);max-height:90dvh;overflow:auto;background:#101f30;color:var(--ink);padding:24px;border:1px solid #46687c;border-radius:14px}
+dialog::backdrop {background:#030d19b8}
+dialog form,#contents {display:grid;gap:14px}
+#close-sheet {float:right;margin-left:8px}
+dialog p,dialog h3 {margin:0;line-height:1.55}
+dialog small,.rank-row small {color:#adc6d6;display:block}
+dialog .row {display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #ffffff20;padding-top:12px}
+.row b {flex:1;overflow-wrap:anywhere}
+.power {width:min(38vw,440px);background:linear-gradient(90deg,#d99b3e 0 var(--power),#172332cd var(--power));color:white;padding:2px 8px;font-size:12px;text-shadow:0 1px 3px #000}
+.charged {box-shadow:0 0 14px #ffb433}
+#tools,#replay {position:absolute;top:116px;left:16px;display:flex;gap:4px}
+#tools button,#pad button {font:inherit;font-size:13px;padding:8px 10px;color:white;background:#0f253cc9;border:1px solid #abc7dc66;border-radius:10px;cursor:pointer}
+#replay {left:50%;transform:translateX(-50%);color:#ffd68b;background:#101b2c;padding:6px 12px}
+#touch {display:none}
+#stick,#pad {position:absolute;bottom:max(14px,env(safe-area-inset-bottom));touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none}
+#stick {left:18px;width:clamp(95px,22vw,132px);aspect-ratio:1;background:#10213285;border:2px solid #fff6;border-radius:50%;display:grid;place-items:center}
+#stick i {width:42px;height:42px;background:#ace0e7aa;border-radius:50%}
+#pad {right:10px;display:grid;grid-template-columns:repeat(3,clamp(53px,10vw,70px));gap:5px}
+#pad button {height:clamp(48px,9vw,63px);font-size:11px;padding:0;border-radius:45%;touch-action:none}
+#pad button:active {background:#377977}
+#pad button[data-btn=ult] {color:#ffdc96;border-color:#eeb153}
+#pad button[data-btn=basic] {background:#bc522fe0}
+body.touch #touch {display:block}
+body.touch .abilities,body.watching #touch,body.watching .abilities,body.watching [data-emote] {display:none}
+body.touch .net-badge {bottom:auto;top:90px}
+#hud {user-select:none}
+@media(max-width:900px),(max-height:650px){
+ .title-block h1 {font-size:clamp(32px,6vw,48px)}
+ .menu-buttons .btn {min-height:37px;padding:8px 14px}
+ .hud-top {left:7px;right:7px;top:6px;gap:4px}
+ .fighter {min-width:0;gap:3px}
+ .hp,.power {width:min(34vw,390px);height:13px;font-size:10px;padding:0}
+ .f-name strong {white-space:nowrap;max-width:32vw;text-overflow:ellipsis;overflow:hidden;font-size:13px}
+ .f-name .f-nation {display:none}
+ .timer-block .timer {font-size:26px}
+ #tools,#replay {top:68px;left:8px}
+ #replay {left:65%}
+ .pips i {width:9px;height:9px}
+ .screen.center.active {overflow:auto}
+}
+@media(max-height:540px) and (min-width:600px){
+ #menu.active {gap:8px}
+ .menu-buttons {display:grid;grid-template-columns:1fr 1fr;width:460px}
+}
+
+#hud .power {white-space:nowrap}
+#hud .round-label {text-shadow:0 1px 3px #121820}
+#settings label {cursor:pointer}
+#sheet input {min-width:0;width:100%}
+@media(max-width:540px){
+ .rank-panel {max-width:98vw}
+ .tabs {min-width:0;flex-wrap:wrap}
+ .tab {font-size:12px;padding-inline:4px}
+ .rank-row .who {white-space:normal;overflow-wrap:anywhere}
+ #contents {min-width:0}
+ .howto-panel,.result-panel,.pause-panel {width:94vw;padding:16px}
+}
+
+@media(max-aspect-ratio: 3/4) and (min-height:760px){
+ #menu.active {justify-content:space-between;align-items:center;text-align:center;padding-block:4vh}
+ .title-sigils {justify-content:center}
+ .menu-buttons {display:grid;grid-template-columns:1fr 1fr;width:100%;gap:7px}
+ .menu-buttons .btn {padding:8px;font-size:14px;min-height:46px}
+ .menu-buttons [data-action=howto] {grid-column:1/-1}
+}

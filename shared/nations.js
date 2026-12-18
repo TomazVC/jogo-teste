@@ -69,3 +69,16 @@ export const NATIONS = {
 export const NATION_IDS = Object.keys(NATIONS);
 
 export const SLOT_KEYS = ['basic', 'heavy', 'special', 'dash'];
+
+export const ARENAS = ['Círculo ancestral','Vulcão','Lago congelado','Templo nas nuvens'];
+export const ULT = { brasa:'Chuva de meteoros', mare:'Fúria do oceano', rocha:'Ruptura continental', vento:'Olho do furacão' };
+export const EMOTES = ['GG','Boa!','😅'];
+export const ALTS = {
+  brasa: {...NATIONS.brasa.abilities.basic,name:'Salva de brasas',count:5,spread:.16,dmg:6,windup:.28,cd:7},
+  mare: {...NATIONS.mare.abilities.heavy,name:'Lança glacial',count:1,radius:.72,pierce:true,dmg:17,slow:2.5,cd:8},
+  rocha: {...NATIONS.rocha.abilities.basic,name:'Monólito',radius:1.1,dmg:21,kb:17,windup:.42,cd:8,range:22},
+  vento: {...NATIONS.vento.abilities.basic,name:'Corte triplo',count:3,spread:.12,dmg:8,pierce:true,windup:.16,cd:7.5}
+};
+export function ability(p,k){
+  return k==='special' && p.alt ? ALTS[p.nation] : NATIONS[p.nation].abilities[k];
+}

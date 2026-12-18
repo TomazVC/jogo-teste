@@ -1,6 +1,6 @@
 // Efeitos visuais: partículas em pool (sem alocação por quadro), projéteis, telegrafia, impactos.
 import * as THREE from 'three';
-import { NATIONS } from '../../../shared/nations.js';
+import { ability } from '../../../shared/nations.js';
 import { flat, glow, jitter, seeded } from './kit.js';
 
 // Paletas de 3 valores: borda escura, corpo, núcleo quente (HDR > 1 aciona o bloom)
@@ -298,8 +298,7 @@ export class Vfx {
   }
 
   onCast(ev, ctx) {
-    const nat = NATIONS[ctx.nationOf(ev.p)];
-    const ab = nat.abilities[ev.k];
+    const ab = ability(ctx.playerOf(ev.p),ev.k);
     const el = elementOf(ev.v);
     const P = PAL[el];
     const color = new THREE.Color(...P.mid).multiplyScalar(0.45);
@@ -377,8 +376,7 @@ export class Vfx {
     const hx = ev.x + ev.dx * 0.7;
     const hz = ev.z + ev.dz * 0.7;
     const ang = Math.atan2(ev.dx, ev.dz);
-    const nat = NATIONS[ctx.nationOf(ev.p)];
-    const ab = nat.abilities[ev.k];
+    const ab = ability(ctx.playerOf(ev.p),ev.k);
     switch (ev.v) {
       case 'fireball': case 'waterbolt': case 'iceshard': case 'rock': case 'airblade':
         this.burst(el, hx, HAND_Y, hz, 6, 3, { glowOnly: true, size: 0.8, dir: [ev.dx, ev.dz], spread: 0.5 });
@@ -542,7 +540,11 @@ export class Vfx {
     for (const pr of projs) {
       seen.add(pr.id);
       let v = this.projVis.get(pr.id);
-      if (!v) { v = this.makeProjectile(pr); this.projVis.set(pr.id, v); }
+      if (!v) {
+        v = this.makeProjectile(pr);
+        if(pr.v==='rock'||pr.v==='iceshard')v.group.scale.setScalar(pr.r/(pr.v==='rock'?.55:.32));
+        this.projVis.set(pr.id, v);
+      }
       const x = pr.x + pr.dx * pr.sp * ext;
       const z = pr.z + pr.dz * pr.sp * ext;
       v.group.position.x = x;

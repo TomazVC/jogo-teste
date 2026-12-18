@@ -95,3 +95,21 @@ export function sfx(name) {
   if (!ctx || muted || !SFX[name]) return;
   try { SFX[name](); } catch { /* ignora */ }
 }
+
+let tune, beat=0, song=-1;
+const scales=[[0,3,7,10,12,10,7,3],[0,1,7,3,0,8,7,1],[0,7,14,10,3,12,10,7],[0,4,7,11,14,11,7,4]];
+export function music(arena){
+  if(arena===song)return;
+  clearInterval(tune);song=arena;beat=0;
+  if(arena<0)return;
+  tune=setInterval(()=>{
+    if(!ctx||muted||document.hidden)return;
+    const bass=[110,82.41,130.81,146.83][arena]*[1,.75,.89,.667][Math.floor(beat/8)%4];
+    const f=bass*2*2**(scales[arena][beat%8]/12);
+    if(beat%4===0)tone({f0:bass,dur:1.55,vol:.18,attack:.09,type:'triangle'});
+    if(beat%8!==5)tone({f0:f,vol:.095,dur:.78,attack:.018});
+    if(beat%4===2)noise({f0:3200,vol:.032,dur:.14});
+    if(beat%2===0)tone({f0:125,f1:48,vol:.15,dur:.21});
+    beat++;
+  },[310,235,380,280][arena]);
+}
