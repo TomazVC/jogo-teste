@@ -1,0 +1,12 @@
+# Deploy gratuito no Render (https://render.com) — "New > Blueprint" e escolha este repositório.
+services:
+  - type: web
+    name: arena-dos-elementos
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Arena dos Elementos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Menu principal -->
+  <section id="menu" class="screen">
+    <div class="title-block">
+      <div class="title-sigils"><i style="--c:#e0623a"></i><i style="--c:#4f9fd8"></i><i style="--c:#8fa35a"></i><i style="--c:#9fd6c9"></i></div>
+      <h1>Arena dos Elementos</h1>
+      <p class="subtitle">Escolha sua nação. Domine seu elemento.</p>
+    </div>
+    <nav class="menu-buttons">
+      <button class="btn primary" data-action="training">Treinar contra Bot</button>
+      <button class="btn" data-action="online">Jogar Online</button>
+      <button class="btn ghost" data-action="howto">Como jogar</button>
+    </nav>
+  </section>
+
+  <!-- Seleção de nação -->
+  <section id="select" class="screen">
+    <header class="select-head">
+      <button class="icon-btn" data-action="back" aria-label="Voltar">&#8592;</button>
+      <h2 id="select-title">Escolha sua nação</h2>
+    </header>
+    <div id="nation-cards" class="nation-cards"></div>
+    <aside id="nation-detail" class="panel nation-detail"></aside>
+    <div class="panel mode-panel" id="mode-training">
+      <label class="field">Dificuldade do bot
+        <div class="seg" id="bot-level"></div>
+      </label>
+      <label class="field">Nação do bot
+        <select id="bot-nation"></select>
+      </label>
+      <button class="btn primary wide" data-action="start-training">Lutar!</button>
+    </div>
+    <div class="panel mode-panel" id="mode-online">
+      <label class="field">Seu nome
+        <input id="player-name" maxlength="16" placeholder="Jogador" />
+      </label>
+      <button class="btn primary wide" data-action="quick">Partida rápida</button>
+      <button class="btn wide" data-action="create">Criar sala privada</button>
+      <div class="join-row">
+        <input id="room-code" maxlength="20" placeholder="Código da sala" />
+        <button class="btn" data-action="join">Entrar</button>
+      </div>
+      <p class="hint" id="online-status"></p>
+    </div>
+  </section>
+
+  <!-- Aguardando oponente -->
+  <section id="waiting" class="screen center">
+    <div class="panel waiting-panel">
+      <div class="spinner"></div>
+      <h2 id="waiting-title">Aguardando oponente…</h2>
+      <div id="waiting-code" class="code-box" hidden>
+        <span>Código da sala</span>
+        <strong id="waiting-code-value"></strong>
+        <button class="btn small" data-action="copy-code">Copiar</button>
+      </div>
+      <p class="hint" id="waiting-hint"></p>
+      <button class="btn ghost" data-action="cancel-wait">Cancelar</button>
+    </div>
+  </section>
+
+  <!-- HUD de luta -->
+  <section id="hud" class="screen hud">
+    <div class="hud-top">
+      <div class="fighter left" id="f0">
+        <div class="f-name"><span class="f-nation"></span><strong></strong></div>
+        <div class="hp"><div class="hp-ghost"></div><div class="hp-fill"></div></div>
+        <div class="pips"><i></i><i></i></div>
+      </div>
+      <div class="timer-block">
+        <div class="round-label" id="round-label">Round 1</div>
+        <div class="timer" id="timer">99</div>
+      </div>
+      <div class="fighter right" id="f1">
+        <div class="f-name"><strong></strong><span class="f-nation"></span></div>
+        <div class="hp"><div class="hp-ghost"></div><div class="hp-fill"></div></div>
+        <div class="pips"><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="banner" id="banner"></div>
+    <div class="abilities" id="abilities"></div>
+    <div class="net-badge" id="net-badge" hidden></div>
+    <div id="floaters"></div>
+  </section>
+
+  <!-- Pausa -->
+  <section id="pause" class="screen center overlay">
+    <div class="panel pause-panel">
+      <h2>Pausado</h2>
+      <button class="btn primary wide" data-action="resume">Continuar</button>
+      <button class="btn wide" data-action="howto">Como jogar</button>
+      <button class="btn ghost wide" data-action="quit">Sair para o menu</button>
+    </div>
+  </section>
+
+  <!-- Resultado -->
+  <section id="result" class="screen center overlay">
+    <div class="panel result-panel">
+      <h2 id="result-title">Vitória!</h2>
+      <p id="result-sub"></p>
+      <button class="btn primary wide" data-action="again" id="again-btn">Jogar de novo</button>
+      <button class="btn ghost wide" data-action="quit">Menu principal</button>
+    </div>
+  </section>
+
+  <!-- Como jogar -->
+  <section id="howto" class="screen center overlay">
+    <div class="panel howto-panel">
+      <h2>Como jogar</h2>
+      <div class="keys">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Mover</span></div>
+        <div><kbd>Mouse</kbd><span>Mirar</span></div>
+        <div><kbd>Botão esq.</kbd><span>Golpe básico (segure para repetir)</span></div>
+        <div><kbd>Botão dir.</kbd><span>Golpe pesado</span></div>
+        <div><kbd>Q</kbd><span>Especial</span></div>
+        <div><kbd>Espaço</kbd><span>Esquiva: invencível por um instante</span></div>
+        <div><kbd>Esc</kbd><span>Pausa / menu</span></div>
+      </div>
+      <p class="hint">Vence quem ganhar 2 rounds. Projéteis se anulam ao colidir, e os pilares bloqueiam tiros. Esquive no momento certo!</p>
+      <button class="btn primary wide" data-action="close-howto">Entendi</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast"></div>
+  <div id="flash" class="flash"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
