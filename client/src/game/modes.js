@@ -64,13 +64,13 @@ export class OnlineMatch {
     this.ping = 0;
   }
 
-  async connect({ mode, code, nation, name }) {
+  async connect({ mode, code, nation, name, pid }) {
     const client = new Client(endpoint());
-    const opts = { nation, name, mode: mode === 'create' ? 'private' : mode === 'quick' ? 'quick' : 'private' };
+    const opts = { nation, name, pid, mode: mode === 'quick' ? 'quick' : 'private' };
     let room;
     if (mode === 'quick') room = await client.joinOrCreate('fight', opts);
     else if (mode === 'create') room = await client.create('fight', opts);
-    else room = await client.joinById(code.trim(), opts);
+    else room = await client.joinById(code.trim().toUpperCase(), opts);
     this.room = room;
     this.client = client;
 
@@ -89,6 +89,7 @@ export class OnlineMatch {
     room.onMessage('opponentLeft', (m) => this.h.onOpponentLeft?.(m));
     room.onMessage('opponentStatus', (m) => this.h.onOpponentStatus?.(m));
     room.onMessage('rematchVote', (m) => this.h.onRematchVote?.(m));
+    room.onMessage('rating', (m) => this.h.onRating?.(m));
     room.onLeave((code) => this.h.onLeave?.(code));
     room.onError((code, msg) => this.h.onError?.(code, msg));
     this.pingTimer = setInterval(() => {

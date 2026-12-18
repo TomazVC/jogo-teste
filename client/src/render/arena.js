@@ -125,10 +125,12 @@ export function buildArena(scene) {
   }
 
   // Pilares: um por nação, com faixa de runas brilhante
+  const pillarGroups = [];
   PILLARS.forEach((p, i) => {
     const g = new THREE.Group();
     g.position.set(p.x, 0, p.z);
     root.add(g);
+    pillarGroups.push(g);
     const col = new THREE.CylinderGeometry(p.r * 0.86, p.r * 1.08, 2.5, 7, 3);
     col.translate(0, 1.25, 0);
     jitter(col, 0.12, i + 60);
@@ -235,9 +237,33 @@ export function buildArena(scene) {
     mg.attributes.position.needsUpdate = true;
   });
 
+  // Materiais próprios por pilar, para poder deixá-los translúcidos quando escondem um lutador.
+  const pillarFade = pillarGroups.map((g) => {
+    const mats = [];
+    g.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material = o.material.clone();
+      o.material.transparent = true;
+      o.userData.castOrig = o.castShadow;
+      mats.push(o.material);
+    });
+    return { g, mats, base: mats.map((m) => m.opacity), cur: 1 };
+  });
+
   return {
     root,
     update(t) { for (const f of animated) f(t); },
+    /** Deixa o pilar i com opacidade alpha (1 = sólido). */
+    setPillarAlpha(i, alpha) {
+      const pf = pillarFade[i];
+      if (!pf || Math.abs(pf.cur - alpha) < 0.003) return;
+      pf.cur = alpha;
+      pf.mats.forEach((m, k) => {
+        m.opacity = pf.base[k] * alpha;
+        m.depthWrite = alpha > 0.98;
+      });
+      pf.g.traverse((o) => { if (o.isMesh) o.castShadow = alpha > 0.5 && o.userData.castOrig; });
+    },
   };
 }
 

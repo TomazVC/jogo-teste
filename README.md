@@ -45,13 +45,29 @@ O projeto já vem pronto para o [Render](https://render.com), que tem plano grat
 Cada `git push` no GitHub atualiza o jogo automaticamente. No plano grátis o servidor "dorme" depois de 15 minutos
 sem ninguém jogando; o primeiro acesso depois disso demora uns 50 segundos para acordar.
 
+### Ranking permanente (banco de dados grátis)
+
+Sem banco, o ranking fica num arquivo que o Render **apaga quando o servidor dorme ou é atualizado**.
+Para guardar para sempre, use um Postgres grátis do [Neon](https://neon.tech):
+
+1. Crie uma conta no Neon (dá para entrar com o GitHub) e crie um projeto. O nome e a região não importam muito; escolha uma região nos EUA, perto do Render.
+2. Copie a **connection string** (começa com `postgresql://...`).
+3. No Render, abra o serviço `arena-dos-elementos` → **Environment** → **Add Environment Variable**:
+   nome `DATABASE_URL`, valor = a connection string. Salve; o Render reinicia sozinho.
+
+As tabelas são criadas automaticamente na primeira vez. O log do servidor mostra `Ranking salvo em: Postgres` quando deu certo.
+
 ## Modos
 
 - **Treinar contra Bot** — você contra a IA. Escolha a dificuldade (Fácil, Normal, Difícil) e a nação do bot.
 - **Jogar Online**
   - *Partida rápida*: entra na fila e pega o próximo jogador disponível.
-  - *Criar sala privada*: gera um código; mande para o amigo, que digita o código e clica em "Entrar".
+  - *Criar sala privada*: gera um código curto (ex.: `K7MPQ`) e um **link de convite**. Seu amigo abre o link,
+    escolhe a nação e clica em "Entrar".
   - No fim da partida, os dois podem pedir revanche.
+- **Ranking e partidas** — os melhores jogadores online (pontuação estilo Elo: todos começam com 1000, vencer alguém
+  mais forte vale mais; abandonar no meio conta como derrota) e o seu histórico (online e treino).
+  Seu "login" é um id anônimo salvo no navegador: trocar de navegador/PC começa um jogador novo.
 
 ## Controles
 

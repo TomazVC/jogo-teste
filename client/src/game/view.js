@@ -1,3 +1,4 @@
+import { PILLARS } from '../../../shared/sim.js';
 // Liga o estado da simulação ao mundo 3D: personagens, câmera, efeitos, som e HUD.
 import * as THREE from 'three';
 import { NATIONS } from '../../../shared/nations.js';
@@ -69,6 +70,7 @@ export class FightView {
   }
 
   teardown() {
+    if (this.arena) { PILLARS.forEach((_, k) => this.arena.setPillarAlpha(k, 1)); this.pillarA = null; }
     for (const c of this.chars) c.dispose();
     this.chars = [];
     this.vfx.clear();
@@ -217,6 +219,21 @@ export class FightView {
     this.hud.update(s, dt);
   }
 
+  /** Pilar entre a câmera e um lutador fica translúcido. */
+  updatePillarFade(a, b, dt) {
+    if (!this.arena) return;
+    this.pillarA = this.pillarA || PILLARS.map(() => 1);
+    PILLARS.forEach((p, i) => {
+      let hide = false;
+      for (const c of [a, b]) {
+        const dz = p.z - c.z; // > 0: o pilar está mais perto da câmera que o lutador
+        if (dz > -0.3 && dz < 4.8 && Math.abs(c.x - p.x) < p.r + 1.0) hide = true;
+      }
+      this.pillarA[i] = damp(this.pillarA[i], hide ? 0.28 : 1, 8, dt);
+      this.arena.setPillarAlpha(i, this.pillarA[i]);
+    });
+  }
+
   updateCamera(dt) {
     const cam = this.stage.camera;
     const a = this.chars[0].root.position;
@@ -224,17 +241,19 @@ export class FightView {
     const w = this.localSlot === 0 ? 0.56 : 0.44;
     const mx = a.x * w + b.x * (1 - w);
     const mz = a.z * w + b.z * (1 - w);
-    const r = Math.hypot(mx, mz);
-    const lim = 5;
-    const cx = r > lim ? (mx / r) * lim : mx;
-    const cz = r > lim ? (mz / r) * lim : mz;
-    const sep = Math.hypot(a.x - b.x, a.z - b.z);
-    const zoom = 1 + Math.max(0, Math.min(0.32, (sep - 6) / 26));
+    // A câmera fica ao sul (+z) olhando para o norte: deixamos o centro descer mais para o sul,
+    // senão quem vai para a parte de baixo da arena fica colado no rodapé (atrás da barra de habilidades).
+    const cx = Math.max(-6, Math.min(6, mx));
+    const cz = Math.max(-4.5, Math.min(8.5, mz));
+    const sep = Math.hypot(a.x - b.x, (a.z - b.z) * 1.35);
+    const zoom = 1 + Math.max(0, Math.min(0.4, (sep - 6) / 24));
     const tx = cx;
     const ty = 14 * zoom;
     const tz = cz + 9.5 * zoom;
     this.camPos.set(damp(this.camPos.x, tx, 4, dt), damp(this.camPos.y, ty, 4, dt), damp(this.camPos.z, tz, 4, dt));
-    this.camLook.set(damp(this.camLook.x, cx, 5, dt), 0.8, damp(this.camLook.z, cz - 0.2, 5, dt));
+    // Mira um pouco "abaixo" do centro: os lutadores sobem na tela e ficam longe do HUD de baixo.
+    this.camLook.set(damp(this.camLook.x, cx, 5, dt), 0.8, damp(this.camLook.z, cz + 0.9, 5, dt));
+    this.updatePillarFade(a, b, dt);
     cam.position.copy(this.camPos);
     cam.lookAt(this.camLook);
 

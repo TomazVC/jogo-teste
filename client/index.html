@@ -21,6 +21,7 @@
     <nav class="menu-buttons">
       <button class="btn primary" data-action="training">Treinar contra Bot</button>
       <button class="btn" data-action="online">Jogar Online</button>
+      <button class="btn" data-action="ranking">Ranking e partidas</button>
       <button class="btn ghost" data-action="howto">Como jogar</button>
     </nav>
   </section>
@@ -49,7 +50,7 @@
       <button class="btn primary wide" data-action="quick">Partida rápida</button>
       <button class="btn wide" data-action="create">Criar sala privada</button>
       <div class="join-row">
-        <input id="room-code" maxlength="20" placeholder="Código da sala" />
+        <input id="room-code" maxlength="12" placeholder="Código (ex.: K7MPQ)" autocapitalize="characters" spellcheck="false" />
         <button class="btn" data-action="join">Entrar</button>
       </div>
       <p class="hint" id="online-status"></p>
@@ -64,8 +65,9 @@
       <div id="waiting-code" class="code-box" hidden>
         <span>Código da sala</span>
         <strong id="waiting-code-value"></strong>
-        <button class="btn small" data-action="copy-code">Copiar</button>
+        <button class="btn small" data-action="copy-code">Copiar código</button>
       </div>
+      <button class="btn primary" data-action="copy-link" id="copy-link-btn">Copiar link de convite</button>
       <p class="hint" id="waiting-hint"></p>
       <button class="btn ghost" data-action="cancel-wait">Cancelar</button>
     </div>
@@ -110,8 +112,24 @@
     <div class="panel result-panel">
       <h2 id="result-title">Vitória!</h2>
       <p id="result-sub"></p>
+      <div id="result-rating" class="rating-chip" hidden></div>
       <button class="btn primary wide" data-action="again" id="again-btn">Jogar de novo</button>
       <button class="btn ghost wide" data-action="quit">Menu principal</button>
+    </div>
+  </section>
+
+  <!-- Ranking e histórico -->
+  <section id="ranking" class="screen center overlay">
+    <div class="panel rank-panel">
+      <header class="rank-top">
+        <h2>Ranking</h2>
+        <div class="tabs">
+          <button class="tab on" data-rtab="top">Melhores jogadores</button>
+          <button class="tab" data-rtab="hist">Minhas partidas</button>
+        </div>
+        <button class="icon-btn" data-action="close-ranking" aria-label="Fechar">&#10005;</button>
+      </header>
+      <div class="rank-body"></div>
     </div>
   </section>
 

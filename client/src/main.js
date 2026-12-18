@@ -11,6 +11,7 @@ import { LocalMatch, OnlineMatch } from './game/modes.js';
 import { unlockAudio, sfx } from './audio.js';
 import { NATIONS, NATION_IDS } from '../../shared/nations.js';
 import { BOT_LEVELS } from '../../shared/bot.js';
+import { RankingScreen, playerId, recordTraining } from './ranking.js';
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -22,7 +23,9 @@ const stage = createStage($('app'));
 const arena = buildArena(stage.scene);
 const vfx = new Vfx(stage.scene);
 const hud = new Hud(stage.camera);
+const ranking = new RankingScreen(document.getElementById('ranking'));
 const view = new FightView(stage, vfx, hud);
+view.arena = arena;
 const input = new Input(stage.renderer.domElement, stage.camera);
 
 const S = {
@@ -171,6 +174,7 @@ function enterFight(players, localSlot) {
   S.resultShown = false;
   S.endT = 0;
   S.rematchSent = false;
+  S.rating = null;
   S.feel = { hitstop: 0, slowmo: 0 };
   setShowcaseVisible(false);
   view.setup(players, localSlot);
@@ -205,9 +209,11 @@ async function startOnline(mode) {
       $('waiting-title').textContent = 'Aguardando oponente…';
       const priv = m.mode === 'private';
       $('waiting-code').hidden = !priv;
+      $('copy-link-btn').hidden = !priv;
       $('waiting-code-value').textContent = m.roomId;
+      S.inviteLink = `${location.origin}${location.pathname}?sala=${m.roomId}`;
       $('waiting-hint').textContent = priv
-        ? 'Envie este código para seu amigo entrar em "Entrar".'
+        ? 'Mande o link para o seu amigo (ou o código, para ele digitar em "Entrar").'
         : 'Procurando alguém na partida rápida. Peça para um amigo clicar em "Partida rápida" também.';
       show('waiting');
     },
@@ -226,6 +232,12 @@ async function startOnline(mode) {
       }
     },
     onOpponentStatus: (m) => toast(m.connected ? 'Oponente reconectou.' : 'Oponente com problema de conexão…'),
+    onRating: (m) => {
+      const r = m.ratings?.[match.localSlot];
+      if (!r) return;
+      S.rating = r;
+      if (S.resultShown) renderRating();
+    },
     onRematchVote: (m) => {
       if (m.slot !== match.localSlot) toast('O oponente quer revanche!');
     },
@@ -239,7 +251,7 @@ async function startOnline(mode) {
   });
   S.match = match;
   try {
-    await match.connect({ mode, code, nation: S.nation, name });
+    await match.connect({ mode, code, nation: S.nation, name, pid: playerId() });
   } catch (err) {
     S.match = null;
     status.classList.add('err');
@@ -259,6 +271,15 @@ async function quitToMenu() {
   goMenu();
 }
 
+function renderRating() {
+  const el = $('result-rating');
+  const r = S.match instanceof OnlineMatch ? S.rating : null;
+  el.hidden = !r;
+  if (!r) return;
+  el.className = `rating-chip ${r.delta >= 0 ? 'up' : 'down'}`;
+  el.innerHTML = `<b>${r.delta >= 0 ? '+' : ''}${r.delta}</b> pontos no ranking <span>· agora ${r.rating}</span>`;
+}
+
 function showResult(won, sub) {
   S.resultShown = true;
   input.enabled = false;
@@ -269,6 +290,7 @@ function showResult(won, sub) {
   const btn = $('again-btn');
   btn.textContent = online ? 'Revanche' : 'Jogar de novo';
   btn.disabled = false;
+  renderRating();
   sfx(won ? 'win' : 'lose');
   show('hud', 'result');
 }
@@ -294,6 +316,11 @@ document.addEventListener('click', (e) => {
     case 'copy-code':
       navigator.clipboard?.writeText($('waiting-code-value').textContent).then(() => toast('Código copiado!'), () => toast('Copie o código manualmente.'));
       break;
+    case 'copy-link':
+      navigator.clipboard?.writeText(S.inviteLink || '').then(() => toast('Link copiado! Mande para seu amigo.'), () => toast(S.inviteLink));
+      break;
+    case 'ranking': ranking.open(); break;
+    case 'close-ranking': ranking.close(); break;
     case 'resume': resume(); break;
     case 'quit': quitToMenu(); break;
     case 'again':
@@ -376,6 +403,13 @@ function checkEnd(s, localSlot, dt) {
   const won = s.matchWinner === localSlot;
   const a = s.players[localSlot].wins;
   const b = s.players[1 - localSlot].wins;
+  if (S.match instanceof LocalMatch) {
+    const ps = S.match.info.players;
+    recordTraining({
+      won, nation: ps[0].nation, opponent: { name: ps[1].name, nation: ps[1].nation },
+      score: [a, b], level: `Bot ${BOT_LEVELS[S.botLevel].label}`,
+    });
+  }
   showResult(won, won ? `Você venceu por ${a} a ${b}.` : `Você perdeu por ${a} a ${b}.`);
 }
 
@@ -417,7 +451,19 @@ function updateShowcase(dt) {
 }
 
 goMenu();
+
+// Link de convite: ?sala=CODIGO abre direto o online com o código preenchido.
+{
+  const sala = new URLSearchParams(location.search).get('sala');
+  if (sala && /^[A-Za-z0-9]{4,12}$/.test(sala)) {
+    goSelect('online');
+    $('room-code').value = sala.toUpperCase();
+    $('mode-online').classList.add('invited');
+    toast(`Convite para a sala ${sala.toUpperCase()}: escolha sua nação e clique em "Entrar".`);
+    history.replaceState(null, '', location.pathname);
+  }
+}
 requestAnimationFrame(frame);
 
 // Ganchos para testes automatizados
-window.__arena = { S, stage, view, vfx, startTraining: () => { goSelect('training'); startTraining(); }, goMenu };
+window.__arena = { S, stage, view, vfx, ranking, startTraining: () => { goSelect('training'); startTraining(); }, goMenu };
